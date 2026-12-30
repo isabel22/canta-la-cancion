@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21163a">
+  <title>¡Canta una palabra!</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #fff;
+      background: radial-gradient(ellipse at top left, #6240a4, transparent 55%),
+                  linear-gradient(145deg, #21163a, #391b48);
+    }
+    main {
+      width: min(100%, 540px);
+      padding: clamp(24px, 6vw, 48px);
+      text-align: center;
+      background: #ffffff12;
+      border: 1px solid #ffffff26;
+      border-radius: 28px;
+      box-shadow: 0 20px 60px #0003;
+    }
+    .note { font-size: 42px; margin: 0 0 12px; }
+    h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); letter-spacing: -1.5px; }
+    .subtitle { color: #e0cee9; margin: 8px 0 28px; }
+    .word-box {
+      min-height: 155px;
+      padding: 20px 12px;
+      display: grid;
+      align-content: center;
+      gap: 9px;
+      background: #fff;
+      color: #39254f;
+      border-radius: 20px;
+      overflow-wrap: anywhere;
+    }
+    .label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #77668b; }
+    #word { font-size: clamp(32px, 8vw, 56px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+    #next {
+      width: 100%;
+      padding: 16px;
+      margin-top: 20px;
+      background: #ffd063;
+      color: #33213d;
+      font-size: 18px;
+      transition: background .15s, transform .15s;
+    }
+    #next:hover { background: #ffe393; transform: translateY(-2px); }
+    button:focus-visible { outline: 3px solid #f9dc8c; outline-offset: 5px; }
+    #reset { background: none; color: #e0cee9; padding: 10px; font-size: 14px; }
+    #reset:hover { color: white; text-decoration: underline; }
+    #count { margin: 16px 0 2px; font-size: 14px; color: #e0cee9; }
+    .instructions { margin: 0 0 24px; color: #f1e7f6; line-height: 1.5; }
+
+    .categories { text-align: left; margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
+    .categories legend { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .category { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 5px; border:1px solid #ffffff35; background:#ffffff0c; border-radius:12px; color:#f0e4f6; cursor:pointer; font-weight:650; font-size:14px; }
+    .category:has(input:checked) { border-color:#ffd063; background:#ffd06320; color:#ffe39d; }
+    .category input { margin:0; width:15px; height:15px; accent-color:#ffd063; }
+    .category:focus-within { outline:2px solid #ffe39d; outline-offset:2px; }
+    .category.kids { grid-column: span 4; }
+    .category-actions { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; }
+    .category-actions button { background:transparent; color:#e0cee9; padding:5px 0; font-size:13px; text-decoration:underline; }
+    #selected-summary { color:#e0cee9; font-size:12px; text-align:right; }
+    #word-categories { font-size:13px; line-height:1.5; color:#77668b; }
+    #next:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+    @media (max-width:390px) { .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .category.kids {grid-column:span 2;} }
+    @media (prefers-reduced-motion: reduce) {
+      #next { transition: none; }
+      #next:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="note" aria-hidden="true">♫</p>
+    <h1>¡Canta una palabra!</h1>
+    <p class="subtitle">Canciones en español</p>
+    <p class="instructions">Elige las categorías y canta una canción que contenga la palabra que aparezca.</p>
+
+
+    <fieldset class="categories">
+      <legend>Categorías de canciones</legend>
+      <div class="category-grid">
+        <label class="category"><input type="checkbox" name="category" value="60s" checked> 60s</label>
+        <label class="category"><input type="checkbox" name="category" value="70s" checked> 70s</label>
+        <label class="category"><input type="checkbox" name="category" value="80s" checked> 80s</label>
+        <label class="category"><input type="checkbox" name="category" value="90s" checked> 90s</label>
+        <label class="category"><input type="checkbox" name="category" value="2000s" checked> 2000s</label>
+        <label class="category"><input type="checkbox" name="category" value="2010s" checked> 2010s</label>
+        <label class="category"><input type="checkbox" name="category" value="2020s" checked> 2020s</label>
+        <label class="category kids"><input type="checkbox" name="category" value="kids"> Cancioneros infantiles</label>
+      </div>
+      <div class="category-actions">
+        <button id="all-categories" type="button">Todas</button>
+        <button id="no-categories" type="button">Ninguna</button>
+        <span id="selected-summary" aria-live="polite"></span>
+      </div>
+    </fieldset>
+
+    <div class="word-box">
+      <span class="label">Tu palabra</span>
+      <div id="word" aria-live="polite" aria-atomic="true">¿Listos?</div>
+      <div id="word-categories"></div>
+    </div>
+
+    <button id="next" type="button">Generar palabra</button>
+    <p id="count">0 palabras jugadas</p>
+    <button id="reset" type="button">Reiniciar juego</button>
+  </main>
+
+  <script>
+    // Vocabulario orientativo por época, no un catálogo verificado de canciones.
+    // Las décadas pueden compartir palabras; la categoría infantil es independiente.
+    const common = ["amor", "corazón", "vida", "noche", "día", "sol", "luna", "estrella", "cielo", "mar", "agua", "fuego", "aire", "tierra", "flor", "tiempo", "siempre", "nunca", "jamás", "sueño", "voz", "alma", "beso", "ojos", "manos", "sonrisa", "alegría", "tristeza", "feliz", "contigo", "conmigo", "lejos", "cerca", "recuerdo", "verdad", "mentira", "adiós", "quiero", "amar", "querer", "vivir", "bailar", "cantar", "soñar", "volver", "mirar", "sentir", "camino", "mundo", "amigo", "mujer", "niña", "luz", "calor", "frío", "perdón", "esperanza", "dolor", "mañana", "hoy", "ayer", "azul", "solo", "ven", "vuelve", "quédate", "triste", "hola", "olvidar", "besar", "hombre", "color", "palabras", "sueños", "horizonte"];
+    const groups = {
+      "60s": ["rosa", "primavera", "verano", "otoño", "invierno", "viento", "lluvia", "arena", "playa", "olas", "barco", "puerto", "río", "mañana", "atardecer", "amanecer", "anoche", "nostalgia", "ternura", "caricia", "silencio", "alma", "amores", "amantes", "amorío", "compañía", "despedida", "ausencia", "presencia", "mirada", "boca", "labios", "abrazo", "besos", "ilusiones", "ilusión", "suerte", "destino", "promesa", "recuerdos", "olvido", "lágrimas", "quererte", "bésame", "mirarte", "amarte", "besarte", "soledad", "pena", "penas", "melancolía", "felicidad", "amarga", "dulce", "amargo", "carta", "poeta", "verso", "poesía", "guitarra", "baile", "ritmo", "radio", "tren", "regreso", "distancia", "niño", "madre", "padre", "reina", "rey", "princesa", "paloma", "campana", "pueblo", "plaza", "calle", "jardín", "canción", "sombra", "libertad", "paz", "eternidad", "mariposa", "corazones"],
+      "70s": ["libertad", "paz", "guerra", "esperanza", "herida", "heridas", "golpe", "libre", "vida", "amigo", "amiga", "amistad", "hermano", "pueblo", "ciudad", "calle", "camino", "tierra", "arena", "carretera", "montaña", "río", "universo", "planeta", "estrellas", "nube", "tormenta", "trueno", "amanecer", "atardecer", "medianoche", "madrugada", "primavera", "verano", "invierno", "regreso", "distancia", "añoranza", "nostalgia", "memoria", "recuerdos", "ausencia", "presencia", "despedida", "encuentro", "destino", "razón", "historia", "final", "principio", "tiempos", "juventud", "infancia", "edad", "horas", "minutos", "segundos", "tarde", "silencio", "secreto", "promesas", "verdades", "mentiras", "amorío", "amantes", "ternura", "caricias", "miradas", "locura", "sensación", "emoción", "ilusión", "desilusión", "felicidad", "alegrías", "confiar", "confianza", "entrega", "deseo", "pasión", "quererte", "amarte", "buscar", "recordar", "negar", "aceptar", "perdonar", "hablar", "decir", "creer", "aprender", "esperar", "volver", "partir", "llegar", "caer", "levantar", "caminar", "resistir", "guitarra", "canción", "baile", "ritmo", "fiesta", "familia", "madre", "padre", "copa", "vino", "café", "papel", "carta", "amarillo", "verde", "blanco", "negro", "dorado", "alma", "sangre", "rojo", "oscuridad"],
+      "80s": ["locura", "loca", "loco", "locuras", "libertad", "miedo", "soledad", "silencio", "memoria", "recuerdo", "olvido", "mentiras", "secretos", "secreto", "promesa", "promesas", "magia", "deseo", "pasión", "tentación", "pecado", "milagro", "eternidad", "paraíso", "sombra", "oscuridad", "sangre", "herida", "heridas", "ciudad", "calle", "carretera", "tren", "viaje", "regreso", "distancia", "casa", "puerta", "ventana", "teléfono", "radio", "reloj", "foto", "perfume", "vestido", "zapatos", "cadena", "ángel", "diablo", "santo", "boca", "labios", "piel", "pelo", "ojos", "mirada", "miradas", "latidos", "corazones", "besos", "despedida", "encuentro", "ilusión", "melancolía", "emoción", "sensación", "brillar", "arder", "quemar", "escapar", "desaparecer", "resistir", "despertar", "dormir", "escuchar", "respirar", "correr", "gritar", "callar", "soñar", "volar", "perder", "ganar", "llegar", "salir", "entrar", "seguir", "cruzar", "romper", "cambiar", "robar", "guardar", "soltar", "golpe", "fiesta", "baile", "ritmo", "música", "guitarra", "momento", "imposible", "prohibido", "perfecto", "fuerte", "lento", "rápido", "perdido", "distinto", "rojo", "negro", "blanco", "dorado"],
+      "90s": ["pasión", "amantes", "amores", "compañía", "distinto", "ternura", "caricia", "caricias", "miradas", "emoción", "ilusión", "desilusión", "felicidad", "locuras", "alegrías", "recuerdos", "confianza", "entrega", "ausencia", "despedida", "encuentro", "soledad", "deseo", "tentación", "pecado", "perdón", "olvido", "memoria", "secreto", "promesa", "promesas", "heridas", "esperanzas", "latidos", "corazones", "besos", "sonrisa", "labios", "boca", "piel", "pelo", "abrazo", "lágrimas", "mirarte", "quererte", "amarte", "besarte", "abrazarte", "déjame", "necesito", "siento", "extraño", "llorar", "reír", "respirar", "quedarse", "buscar", "encontrar", "pensar", "creer", "entender", "aprender", "recordar", "negar", "aceptar", "perdonar", "bailar", "correr", "tocar", "jugar", "romper", "cambiar", "pedir", "dar", "regalar", "robar", "guardar", "soltar", "despertar", "dormir", "esperar", "música", "ritmo", "baile", "fiesta", "radio", "calle", "ciudad", "casa", "puerta", "ventana", "viaje", "tren", "regreso", "distancia", "amiga", "niño", "madre", "padre", "familia", "princesa", "ángel", "paraíso", "magia", "perfume", "vestido", "café", "vino", "copa", "bonita", "loca", "imposible", "perfecto", "prohibido", "historia", "razón", "final", "principio", "horas", "minutos", "segundos"],
+      "2000s": ["locura", "loca", "loco", "locuras", "libertad", "soledad", "miedo", "recuerdo", "olvido", "memoria", "mentiras", "secretos", "secreto", "promesas", "recuerdos", "emoción", "sensación", "ilusión", "desilusión", "felicidad", "distancia", "regreso", "encuentro", "despedida", "confianza", "tentación", "pasión", "deseo", "magia", "milagro", "eternidad", "paraíso", "pecado", "ángel", "diablo", "corazones", "besos", "caricias", "miradas", "labios", "boca", "piel", "pelo", "sonrisa", "lágrimas", "abrazo", "latidos", "herida", "heridas", "esperanzas", "mirarte", "quererte", "amarte", "besarte", "abrazarte", "déjame", "necesito", "extraño", "siento", "amo", "perdonar", "respirar", "seguir", "quedarse", "llegar", "partir", "subir", "bajar", "caer", "levantar", "desaparecer", "gritar", "callar", "hablar", "creer", "entender", "recordar", "negar", "aceptar", "llevar", "conocer", "celebrar", "brindar", "brillar", "arder", "quemar", "cruzar", "tocar", "jugar", "romper", "cambiar", "pedir", "dar", "regalar", "robar", "guardar", "soltar", "escapar", "fiesta", "música", "ritmo", "baile", "radio", "guitarra", "calle", "ciudad", "playa", "arena", "noche", "noches", "casa", "ventana", "viaje", "carretera", "perfume", "vestido", "zapatos", "café", "vino", "copa", "rey", "reina", "princesa", "corona", "bonita", "despacito", "lento", "rápido", "prohibido", "imposible", "perdido", "madrugada"],
+      "2010s": ["fiesta", "ritmo", "baile", "música", "playa", "arena", "verano", "calle", "ciudad", "noche", "noches", "madrugada", "amanecer", "atardecer", "medianoche", "copa", "champán", "vino", "botella", "perfume", "vestido", "zapatos", "fiestas", "amiga", "amigos", "rey", "reina", "corona", "princesa", "magia", "loca", "loco", "locura", "locuras", "bonita", "despacito", "lento", "rápido", "fuerte", "perfecto", "prohibido", "imposible", "perdido", "distinto", "deseo", "pasión", "tentación", "caliente", "frío", "dulce", "amargo", "rojo", "negro", "dorado", "boca", "labios", "piel", "pelo", "ojos", "miradas", "besos", "caricias", "corazones", "latidos", "heridas", "promesas", "mentiras", "recuerdos", "confianza", "ilusión", "emoción", "sensación", "felicidad", "desilusión", "ausencia", "despedida", "distancia", "olvido", "secreto", "extraño", "necesito", "quédate", "déjame", "mirarte", "quererte", "amarte", "besarte", "abrazarte", "perdonar", "respirar", "salir", "entrar", "seguir", "quedarse", "subir", "bajar", "caer", "correr", "gritar", "callar", "hablar", "decir", "pensar", "creer", "recordar", "negar", "llevar", "conocer", "celebrar", "brindar", "brillar", "arder", "quemar", "tocar", "jugar", "romper", "cambiar", "pedir", "dar", "regalar", "robar", "guardar", "soltar", "golpe", "suerte", "razón", "historia", "final", "momento", "horas", "minutos", "segundos", "canción", "universo", "planeta", "estrella", "estrellas"],
+      "2020s": ["fiesta", "ritmo", "baile", "música", "playa", "arena", "verano", "calle", "ciudad", "noche", "noches", "madrugada", "amanecer", "atardecer", "medianoche", "hotel", "coche", "carro", "botella", "copa", "vestido", "perfume", "zapatos", "foto", "teléfono", "celular", "mensaje", "redes", "dinero", "oro", "plata", "diamante", "lujo", "champán", "amigos", "amigas", "rey", "reina", "corona", "libre", "loca", "loco", "locura", "bonita", "despacito", "lento", "rápido", "fuerte", "perfecto", "prohibido", "distinto", "perdido", "caliente", "deseo", "pasión", "tentación", "boca", "labios", "piel", "pelo", "miradas", "besos", "corazones", "latidos", "heridas", "promesas", "mentiras", "recuerdos", "confianza", "ilusión", "emoción", "sensación", "desilusión", "felicidad", "nostalgia", "despedida", "distancia", "olvido", "secreto", "extraño", "necesito", "déjame", "mirarte", "quererte", "amarte", "besarte", "abrazarte", "perdonar", "respirar", "seguir", "salir", "entrar", "quedarse", "subir", "bajar", "caer", "levantar", "correr", "gritar", "hablar", "decir", "pensar", "creer", "entender", "recordar", "negar", "aceptar", "llevar", "conocer", "celebrar", "brindar", "brillar", "arder", "quemar", "desaparecer", "tocar", "jugar", "romper", "cambiar", "pedir", "dar", "regalar", "robar", "guardar", "soltar", "golpe", "razón", "historia", "final", "momento", "horas", "minutos", "segundos", "universo", "planeta", "estrellas", "cometa", "nube", "tormenta", "trueno"],
+      "kids": ["sol", "luna", "estrella", "estrellas", "cielo", "mar", "agua", "aire", "tierra", "flor", "rosa", "árbol", "hoja", "semilla", "manzana", "plátano", "pera", "limón", "naranja", "uva", "fresa", "pan", "leche", "queso", "chocolate", "caramelo", "dulce", "arroz", "galleta", "tarta", "patata", "casa", "puerta", "ventana", "escuela", "colegio", "libro", "cuento", "letra", "número", "mano", "manos", "pie", "pies", "cabeza", "ojos", "orejas", "nariz", "boca", "dientes", "pecho", "rodillas", "dedos", "brazos", "corazón", "perro", "perrito", "gato", "gatito", "ratón", "ratones", "elefante", "león", "tigre", "oso", "pato", "patito", "gallina", "pollito", "gallo", "vaca", "oveja", "cabra", "cerdo", "cochino", "caballo", "burro", "conejo", "tortuga", "rana", "sapo", "pez", "pescado", "mariposa", "abeja", "hormiga", "araña", "caracol", "mono", "pájaro", "pajarito", "loro", "búho", "delfín", "ballena", "tiburón", "tren", "barco", "avión", "carro", "bicicleta", "rueda", "barquito", "cohete", "castillo", "rey", "reina", "princesa", "príncipe", "dragón", "bruja", "duende", "hada", "pirata", "tesoro", "planeta", "nube", "lluvia", "viento", "trueno", "arcoíris", "azul", "rojo", "verde", "amarillo", "blanco", "negro", "morado", "anaranjado", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "mamá", "papá", "abuela", "abuelo", "hermano", "hermana", "amigo", "amiga", "niño", "niña", "familia", "amor", "alegría", "sonrisa", "feliz", "fiesta", "regalo", "cumpleaños", "navidad", "campana", "cantar", "bailar", "saltar", "correr", "jugar", "reír", "dormir", "despertar", "lavar", "comer", "beber", "soplar", "nadar", "volar", "caminar", "aplaudir", "mirar", "escuchar", "contar", "subir", "bajar", "abrir", "cerrar", "girar", "ruido", "silencio", "música", "canción", "palmas", "zapatos", "sombrero", "pelota", "muñeca", "globo", "tambor"]
+    };
+    const names = {"60s": "60s", "70s": "70s", "80s": "80s", "90s": "90s", "2000s": "2000s", "2010s": "2010s", "2020s": "2020s", "kids": "Cancioneros infantiles"};
+
+    const inputs = [...document.querySelectorAll('input[name="category"]')];
+    const word = document.getElementById("word");
+    const wordCategories = document.getElementById("word-categories");
+    const count = document.getElementById("count");
+    const summary = document.getElementById("selected-summary");
+    const next = document.getElementById("next");
+    const reset = document.getElementById("reset");
+
+    let pool = [];
+    let remaining = [];
+    let played = 0;
+
+    function buildPool() {
+      const byWord = new Map();
+      const selected = inputs.filter(input => input.checked);
+      for (const input of selected) {
+        const key = input.value;
+        const vocabulary = key === "kids" ? groups[key] : [...common, ...groups[key]];
+        for (const value of new Set(vocabulary)) {
+          if (!byWord.has(value)) byWord.set(value, []);
+          byWord.get(value).push(key);
+        }
+      }
+      return {
+        entries: Array.from(byWord, ([value, categories]) => ({value, categories})),
+        selectedCount: selected.length
+      };
+    }
+
+    function resetGame() {
+      const selection = buildPool();
+      pool = selection.entries;
+      remaining = [...pool];
+      played = 0;
+      word.textContent = pool.length ? "¿Listos?" : "Elige una categoría";
+      wordCategories.textContent = "";
+      count.textContent = "0 de " + pool.length + " palabras jugadas";
+      summary.textContent = selection.selectedCount + " de " + inputs.length + " seleccionadas";
+      next.textContent = "Generar palabra";
+      next.disabled = !pool.length;
+    }
+
+    function generateWord() {
+      if (!pool.length) return;
+      if (!remaining.length) {
+        // Evita repetir inmediatamente la última palabra al empezar una ronda.
+        const last = word.textContent;
+        resetGame();
+        const candidates = remaining.filter(item => item.value !== last);
+        if (candidates.length) {
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          showWord(remaining.splice(remaining.indexOf(chosen), 1)[0]);
+          return;
+        }
+      }
+      const index = Math.floor(Math.random() * remaining.length);
+      showWord(remaining.splice(index, 1)[0]);
+    }
+
+    function showWord(item) {
+      word.textContent = item.value;
+      wordCategories.textContent = item.categories.map(key => names[key]).join(" · ");
+      played++;
+      count.textContent = played + " de " + pool.length + " palabras jugadas";
+      next.textContent = remaining.length ? "Siguiente palabra" : "Nueva ronda";
+    }
+
+    function selectCategories(checked) {
+      for (const input of inputs) input.checked = checked;
+      resetGame();
+    }
+
+    inputs.forEach(input => input.addEventListener("change", resetGame));
+    document.getElementById("all-categories").addEventListener("click", () => selectCategories(true));
+    document.getElementById("no-categories").addEventListener("click", () => selectCategories(false));
+    next.addEventListener("click", generateWord);
+    reset.addEventListener("click", resetGame);
+    resetGame();
+  </script>
+</body>
+</html>
