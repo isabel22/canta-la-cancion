@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#21163a">
+  <title>¡Cántala!</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2339254f'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='%23ffd063'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
-  <title>¡Canta una palabra!</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -68,6 +68,14 @@
     #count { margin: 16px 0 2px; font-size: 14px; color: #e0cee9; }
     .instructions { margin: 0 0 24px; color: #f1e7f6; line-height: 1.5; }
 
+    .modes { border:0; margin:0 0 18px; padding:0; text-align:left; min-width:0; }
+    .modes legend { font-size:15px; font-weight:700; margin-bottom:10px; }
+    .mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .mode { display:flex; align-items:center; justify-content:center; gap:7px; padding:12px 8px; min-height:48px; border:1px solid #ffffff35; border-radius:12px; color:#f0e4f6; cursor:pointer; font-size:14px; font-weight:700; text-align:center; }
+    .mode input { accent-color:#ffd063; flex:none; width:16px; height:16px; margin:0; }
+    .mode:has(input:checked) { border-color:#ffd063; background:#ffd06320; color:#ffe39d; }
+    .mode:focus-within { outline:2px solid #ffe39d; outline-offset:2px; }
+    #word.artist { font-size:clamp(27px,7vw,44px); letter-spacing:-1px; }
     .categories { text-align: left; margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
     .categories legend { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
     .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -91,10 +99,16 @@
 <body>
   <main>
     <p class="note" aria-hidden="true">♫</p>
-    <h1>¡Canta una palabra!</h1>
+    <h1>¡Cántala!</h1>
     <p class="subtitle">Canciones en español</p>
-    <p class="instructions">Elige las categorías y canta una canción que contenga la palabra que aparezca.</p>
-
+    <fieldset class="modes">
+      <legend>Modo de juego</legend>
+      <div class="mode-grid">
+        <label class="mode"><input type="radio" name="mode" value="words" checked> Palabras</label>
+        <label class="mode"><input type="radio" name="mode" value="artists"> Cantantes y grupos</label>
+      </div>
+    </fieldset>
+    <p class="instructions" id="instructions">Elige las categorías y canta una canción que contenga la palabra que aparezca.</p>
 
     <fieldset class="categories">
       <legend>Categorías de canciones</legend>
@@ -116,7 +130,7 @@
     </fieldset>
 
     <div class="word-box">
-      <span class="label">Tu palabra</span>
+      <span class="label" id="challenge-label">Tu palabra</span>
       <div id="word" aria-live="polite" aria-atomic="true">¿Listos?</div>
       <div id="word-categories"></div>
     </div>
@@ -140,15 +154,34 @@
       "2020s": ["fiesta", "ritmo", "baile", "música", "playa", "arena", "verano", "calle", "ciudad", "noche", "noches", "madrugada", "amanecer", "atardecer", "medianoche", "hotel", "coche", "carro", "botella", "copa", "vestido", "perfume", "zapatos", "foto", "teléfono", "celular", "mensaje", "redes", "dinero", "oro", "plata", "diamante", "lujo", "champán", "amigos", "amigas", "rey", "reina", "corona", "libre", "loca", "loco", "locura", "bonita", "despacito", "lento", "rápido", "fuerte", "perfecto", "prohibido", "distinto", "perdido", "caliente", "deseo", "pasión", "tentación", "boca", "labios", "piel", "pelo", "miradas", "besos", "corazones", "latidos", "heridas", "promesas", "mentiras", "recuerdos", "confianza", "ilusión", "emoción", "sensación", "desilusión", "felicidad", "nostalgia", "despedida", "distancia", "olvido", "secreto", "extraño", "necesito", "déjame", "mirarte", "quererte", "amarte", "besarte", "abrazarte", "perdonar", "respirar", "seguir", "salir", "entrar", "quedarse", "subir", "bajar", "caer", "levantar", "correr", "gritar", "hablar", "decir", "pensar", "creer", "entender", "recordar", "negar", "aceptar", "llevar", "conocer", "celebrar", "brindar", "brillar", "arder", "quemar", "desaparecer", "tocar", "jugar", "romper", "cambiar", "pedir", "dar", "regalar", "robar", "guardar", "soltar", "golpe", "razón", "historia", "final", "momento", "horas", "minutos", "segundos", "universo", "planeta", "estrellas", "cometa", "nube", "tormenta", "trueno"],
       "kids": ["sol", "luna", "estrella", "estrellas", "cielo", "mar", "agua", "aire", "tierra", "flor", "rosa", "árbol", "hoja", "semilla", "manzana", "plátano", "pera", "limón", "naranja", "uva", "fresa", "pan", "leche", "queso", "chocolate", "caramelo", "dulce", "arroz", "galleta", "tarta", "patata", "casa", "puerta", "ventana", "escuela", "colegio", "libro", "cuento", "letra", "número", "mano", "manos", "pie", "pies", "cabeza", "ojos", "orejas", "nariz", "boca", "dientes", "pecho", "rodillas", "dedos", "brazos", "corazón", "perro", "perrito", "gato", "gatito", "ratón", "ratones", "elefante", "león", "tigre", "oso", "pato", "patito", "gallina", "pollito", "gallo", "vaca", "oveja", "cabra", "cerdo", "cochino", "caballo", "burro", "conejo", "tortuga", "rana", "sapo", "pez", "pescado", "mariposa", "abeja", "hormiga", "araña", "caracol", "mono", "pájaro", "pajarito", "loro", "búho", "delfín", "ballena", "tiburón", "tren", "barco", "avión", "carro", "bicicleta", "rueda", "barquito", "cohete", "castillo", "rey", "reina", "princesa", "príncipe", "dragón", "bruja", "duende", "hada", "pirata", "tesoro", "planeta", "nube", "lluvia", "viento", "trueno", "arcoíris", "azul", "rojo", "verde", "amarillo", "blanco", "negro", "morado", "anaranjado", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "mamá", "papá", "abuela", "abuelo", "hermano", "hermana", "amigo", "amiga", "niño", "niña", "familia", "amor", "alegría", "sonrisa", "feliz", "fiesta", "regalo", "cumpleaños", "navidad", "campana", "cantar", "bailar", "saltar", "correr", "jugar", "reír", "dormir", "despertar", "lavar", "comer", "beber", "soplar", "nadar", "volar", "caminar", "aplaudir", "mirar", "escuchar", "contar", "subir", "bajar", "abrir", "cerrar", "girar", "ruido", "silencio", "música", "canción", "palmas", "zapatos", "sombrero", "pelota", "muñeca", "globo", "tambor"]
     };
+    // Selección orientativa de intérpretes y grupos asociados a cada época.
+    const artists = {
+      "60s": ["Raphael", "Julio Iglesias", "Rocío Dúrcal", "Lola Flores", "Marisol", "Joselito", "Nino Bravo", "Karina", "Los Brincos", "Los Bravos", "Los Mustang", "Los Sírex", "Los Ángeles", "Los Pekenikes", "Los Gatos", "Sandro", "Palito Ortega", "Leonardo Favio", "Los Cinco Latinos", "Alberto Cortez", "Mercedes Sosa", "Atahualpa Yupanqui", "Violeta Parra", "Víctor Jara", "Los Panchos", "Los Tres Ases", "Javier Solís", "José Alfredo Jiménez", "Chavela Vargas", "Toña la Negra", "Agustín Lara", "Los Teen Tops", "Angélica María", "Enrique Guzmán", "César Costa", "Los Hooligans", "Los Apson", "Los Rebeldes del Rock", "Celia Cruz", "Tito Puente", "La Sonora Matancera", "Los Corraleros de Majagual", "Los Hispanos", "Armando Manzanero", "Bobby Capó", "Pic-Nic"],
+      "70s": ["Camilo Sesto", "Nino Bravo", "José José", "Juan Gabriel", "Julio Iglesias", "Raphael", "Rocío Dúrcal", "Rocío Jurado", "Lola Flores", "Isabel Pantoja", "Mari Trini", "Jeanette", "Mocedades", "Cecilia", "Pablo Abraira", "José Luis Perales", "Miguel Bosé", "Sergio y Estíbaliz", "Juan Pardo", "Joan Manuel Serrat", "Víctor Manuel", "Ana Belén", "Palito Ortega", "Sandro", "Leonardo Favio", "Alberto Cortez", "Piero", "Mercedes Sosa", "Víctor Jara", "Silvio Rodríguez", "Pablo Milanés", "Los Ángeles Negros", "Los Terrícolas", "Los Bukis", "Los Pasteles Verdes", "Los Freddys", "Los Yonic's", "Roberto Carlos", "José Luis Rodríguez", "Danny Daniel", "Lupita D'Alessio", "Yuri", "Emmanuel", "Manolo Galván", "Celia Cruz", "Héctor Lavoe", "Rubén Blades", "Willie Colón", "Fania All-Stars", "Óscar D'León", "Johnny Pacheco", "Los Tigres del Norte", "Armando Manzanero", "Los Jaivas", "César Costa", "Leo Dan"],
+      "80s": ["José José", "Juan Gabriel", "Luis Miguel", "Rocío Dúrcal", "Isabel Pantoja", "Julio Iglesias", "Camilo Sesto", "José Luis Perales", "Raphael", "Miguel Bosé", "Emmanuel", "Mijares", "Yuri", "Lupita D'Alessio", "Ana Gabriel", "Daniela Romo", "Lucía Méndez", "Amanda Miguel", "Diego Verdaguer", "Verónica Castro", "Pandora", "Flans", "Timbiriche", "Menudo", "Parchís", "Alaska y Dinarama", "Mecano", "Hombres G", "Duncan Dhu", "Radio Futura", "Los Secretos", "La Unión", "Nacha Pop", "Loquillo", "Miguel Ríos", "Soda Stereo", "Enanitos Verdes", "Los Prisioneros", "Virus", "Los Abuelos de la Nada", "Los Fabulosos Cadillacs", "Charly García", "Fito Páez", "Luis Alberto Spinetta", "Caifanes", "El Tri", "Héroes del Silencio", "Alux Nahual", "Ricardo Arjona", "Los Bukis", "Los Temerarios", "Bronco", "Los Tigres del Norte", "Celia Cruz", "Rubén Blades", "Willie Colón", "Héctor Lavoe", "Grupo Niche", "El Gran Combo de Puerto Rico", "Juan Luis Guerra", "Gloria Estefan", "Franco de Vita", "Ricardo Montaner", "Gipsy Kings", "Pimpinela", "Marisela", "Rudy La Scala"],
+      "90s": ["Shakira", "Ricky Martin", "Enrique Iglesias", "Luis Miguel", "Alejandro Sanz", "Ricardo Arjona", "Chayanne", "Carlos Vives", "Juan Luis Guerra", "Gloria Estefan", "Paulina Rubio", "Thalía", "Cristian Castro", "Alejandra Guzmán", "Aleks Syntek", "Fey", "OV7", "Kabah", "Mercurio", "Magneto", "Lucero", "Mijares", "Ana Gabriel", "Juan Gabriel", "Yuri", "Marco Antonio Solís", "Los Bukis", "Los Temerarios", "Bronco", "Los Tigres del Norte", "Selena", "José José", "Franco de Vita", "Ricardo Montaner", "Myriam Hernández", "Laura Pausini", "Eros Ramazzotti", "Sergio Dalma", "Miguel Bosé", "Mecano", "Hombres G", "Maná", "Soda Stereo", "Caifanes", "Héroes del Silencio", "Enanitos Verdes", "Los Prisioneros", "Los Fabulosos Cadillacs", "Café Tacvba", "Molotov", "Aterciopelados", "Los Auténticos Decadentes", "La Ley", "Los Rodríguez", "Andrés Calamaro", "Fito Páez", "Charly García", "Gustavo Cerati", "Jaguares", "Bohemia Suburbana", "Alux Nahual", "Malacates Trébol Shop", "Viento en Contra", "Marc Anthony", "Gilberto Santa Rosa", "Víctor Manuelle", "Jerry Rivera", "Celia Cruz", "Grupo Niche", "Elvis Crespo", "Proyecto Uno", "Fulanito", "Ilegales", "Los del Río"],
+      "2000s": ["Shakira", "Juanes", "Alejandro Sanz", "Enrique Iglesias", "Ricky Martin", "Chayanne", "Ricardo Arjona", "Luis Miguel", "Carlos Vives", "David Bisbal", "David Bustamante", "Álex Ubago", "Amaia Montero", "La Oreja de Van Gogh", "Amaral", "Estopa", "El Canto del Loco", "Pereza", "Melendi", "Fito & Fitipaldis", "Maná", "Reik", "Camila", "Sin Bandera", "Ha*Ash", "RBD", "Belinda", "Paulina Rubio", "Thalía", "Julieta Venegas", "Natalia Lafourcade", "Aleks Syntek", "Jesse & Joy", "Luis Fonsi", "Kany García", "Chenoa", "Cristian Castro", "Marco Antonio Solís", "Ricardo Montaner", "Franco de Vita", "Laura Pausini", "Bacilos", "Fonseca", "Aterciopelados", "Café Tacvba", "Molotov", "Gustavo Cerati", "Andrés Calamaro", "Zoé", "Miranda!", "Babasónicos", "La Quinta Estación", "Bomba Estéreo", "Kalimba", "Paty Cantú", "Motel", "Kudai", "PXNDX", "DLD", "Malacates Trébol Shop", "Bohemia Suburbana", "Viento en Contra", "Gaby Moreno", "Daddy Yankee", "Don Omar", "Wisin & Yandel", "Tego Calderón", "Ivy Queen", "Héctor el Father", "Calle 13", "Aventura", "Tito el Bambino", "Zion & Lennox", "Nicky Jam", "Marc Anthony", "Víctor Manuelle", "Gilberto Santa Rosa", "Juan Luis Guerra", "Los Tigres del Norte", "Intocable", "La Arrolladora Banda El Limón"],
+      "2010s": ["Shakira", "Maluma", "J Balvin", "Bad Bunny", "Ozuna", "Nicky Jam", "Daddy Yankee", "Don Omar", "Wisin & Yandel", "Yandel", "Wisin", "Farruko", "Anuel AA", "Karol G", "Becky G", "Natti Natasha", "Sebastián Yatra", "Manuel Turizo", "Camilo", "Luis Fonsi", "Enrique Iglesias", "Ricky Martin", "Marc Anthony", "Romeo Santos", "Prince Royce", "Carlos Vives", "Juanes", "Alejandro Sanz", "Ricardo Arjona", "Chayanne", "Morat", "Piso 21", "Reik", "Camila", "Sin Bandera", "Jesse & Joy", "Ha*Ash", "Natalia Lafourcade", "Mon Laferte", "Carla Morrison", "Julieta Venegas", "Kany García", "Gaby Moreno", "Malacates Trébol Shop", "Melendi", "Pablo Alborán", "David Bisbal", "Manuel Carrasco", "Vanesa Martín", "Pablo López", "Rozalén", "Álvaro Soler", "La Oreja de Van Gogh", "Estopa", "Fito & Fitipaldis", "La Quinta Estación", "Natalia Jiménez", "Mägo de Oz", "Zoé", "Miranda!", "Babasónicos", "Bomba Estéreo", "Calle 13", "Residente", "C. Tangana", "Rosalía", "Lali", "Tini", "Duki", "Paulo Londra", "Nicki Nicole", "Nathy Peluso", "Abraham Mateo", "CNCO", "Mau y Ricky", "Calibre 50", "Banda MS", "Christian Nodal", "Carin León", "Los Ángeles Azules", "Los Tigres del Norte"],
+      "2020s": ["Bad Bunny", "Karol G", "Shakira", "Rosalía", "Rauw Alejandro", "Feid", "Myke Towers", "Ozuna", "Anuel AA", "J Balvin", "Maluma", "Nicky Jam", "Daddy Yankee", "Quevedo", "Bizarrap", "Duki", "Nicki Nicole", "Emilia", "Tini", "María Becerra", "Lali", "Paulo Londra", "Tiago PZK", "Trueno", "Khea", "Nathy Peluso", "C. Tangana", "Aitana", "Lola Índigo", "Ana Mena", "Pablo Alborán", "Manuel Carrasco", "David Bisbal", "Camilo", "Evaluna Montaner", "Sebastián Yatra", "Manuel Turizo", "Morat", "Reik", "Piso 21", "Mau y Ricky", "Kany García", "Mon Laferte", "Natalia Lafourcade", "Carla Morrison", "Jesse & Joy", "Ha*Ash", "Gaby Moreno", "Juanes", "Carlos Vives", "Ricardo Arjona", "Alejandro Sanz", "Luis Fonsi", "Enrique Iglesias", "Marc Anthony", "Romeo Santos", "Prince Royce", "Christian Nodal", "Carin León", "Peso Pluma", "Grupo Frontera", "Fuerza Regida", "Junior H", "Natanael Cano", "Eslabón Armado", "Banda MS", "Los Ángeles Azules", "Young Miko", "Tokischa", "Villano Antillano", "Eladio Carrión", "Mora", "Justin Quiles", "Sech", "Beéle", "Sofía Reyes", "Becky G", "Natti Natasha", "Abraham Mateo", "Álvaro Soler", "Estopa", "Miranda!", "Bomba Estéreo"],
+      "kids": ["Cri-Cri", "Cepillín", "Chabelo", "Tatiana", "Parchís", "Los Payasos de la Tele", "Enrique y Ana", "CantaJuego", "Los Lunnis", "Canticuénticos", "Pica-Pica", "La Granja de Zenón", "El Reino Infantil", "Pinkfong", "Luli Pampín", "Plim Plim", "Pocoyó", "Bely y Beto", "Topa", "Dúo Tiempo de Sol", "María Elena Walsh", "Mazapán", "31 Minutos", "Hi-5", "Cantando Aprendo a Hablar", "Los Meñiques de la Casa"]
+    };
     const names = {"60s": "60s", "70s": "70s", "80s": "80s", "90s": "90s", "2000s": "2000s", "2010s": "2010s", "2020s": "2020s", "kids": "Cancioneros infantiles"};
 
     const inputs = [...document.querySelectorAll('input[name="category"]')];
+    const modes = [...document.querySelectorAll('input[name="mode"]')];
     const word = document.getElementById("word");
+    const instructions = document.getElementById("instructions");
+    const challengeLabel = document.getElementById("challenge-label");
     const wordCategories = document.getElementById("word-categories");
     const count = document.getElementById("count");
     const summary = document.getElementById("selected-summary");
     const next = document.getElementById("next");
     const reset = document.getElementById("reset");
+
+    const isArtistMode = () => modes.some(input => input.checked && input.value === "artists");
+    const modeLabels = () => isArtistMode()
+      ? {label:"Tu cantante o grupo", generate:"Generar artista", next:"Siguiente artista", count:"artistas jugados", instruction:"Elige las categorías y canta una canción en español del cantante o grupo que aparezca, de una de las categorías indicadas."}
+      : {label:"Tu palabra", generate:"Generar palabra", next:"Siguiente palabra", count:"palabras jugadas", instruction:"Elige las categorías y canta una canción en español que contenga la palabra que aparezca, de una de las categorías indicadas."};
 
     let pool = [];
     let remaining = [];
@@ -159,7 +192,7 @@
       const selected = inputs.filter(input => input.checked);
       for (const input of selected) {
         const key = input.value;
-        const vocabulary = key === "kids" ? groups[key] : [...common, ...groups[key]];
+        const vocabulary = isArtistMode() ? artists[key] : (key === "kids" ? groups[key] : [...common, ...groups[key]]);
         for (const value of new Set(vocabulary)) {
           if (!byWord.has(value)) byWord.set(value, []);
           byWord.get(value).push(key);
@@ -178,9 +211,13 @@
       played = 0;
       word.textContent = pool.length ? "¿Listos?" : "Elige una categoría";
       wordCategories.textContent = "";
-      count.textContent = "0 de " + pool.length + " palabras jugadas";
+      const labels = modeLabels();
+      instructions.textContent = labels.instruction;
+      challengeLabel.textContent = labels.label;
+      word.classList.toggle("artist", isArtistMode());
+      count.textContent = "0 de " + pool.length + " " + labels.count;
       summary.textContent = selection.selectedCount + " de " + inputs.length + " seleccionadas";
-      next.textContent = "Generar palabra";
+      next.textContent = labels.generate;
       next.disabled = !pool.length;
     }
 
@@ -205,8 +242,9 @@
       word.textContent = item.value;
       wordCategories.textContent = item.categories.map(key => names[key]).join(" · ");
       played++;
-      count.textContent = played + " de " + pool.length + " palabras jugadas";
-      next.textContent = remaining.length ? "Siguiente palabra" : "Nueva ronda";
+      const labels = modeLabels();
+      count.textContent = played + " de " + pool.length + " " + labels.count;
+      next.textContent = remaining.length ? labels.next : "Nueva ronda";
     }
 
     function selectCategories(checked) {
@@ -215,6 +253,7 @@
     }
 
     inputs.forEach(input => input.addEventListener("change", resetGame));
+    modes.forEach(input => input.addEventListener("change", resetGame));
     document.getElementById("all-categories").addEventListener("click", () => selectCategories(true));
     document.getElementById("no-categories").addEventListener("click", () => selectCategories(false));
     next.addEventListener("click", generateWord);
